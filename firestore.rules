@@ -1,0 +1,191 @@
+rules_version = '2';
+
+// Fixit security rules. Deny by default.
+//
+// Written against what the three apps actually do, collection by collection:
+//   Fixit          the customer app            (EnforcerHuman/Fixit)
+//   fixit_provider the provider app            (EnforcerHuman/fixit_provider)
+//   Fixit-Admin    the admin web app           (EnforcerHuman/Fixit-Admin)
+//
+// The admin app is expected to sign in with an account carrying the custom
+// claim `admin: true`. Nothing here deploys itself; deploy with
+// `firebase deploy --only firestore:rules,storage:rules` once the admin app
+// signs in.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function touched() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function onlyTouches(allowed) {
+      return touched().hasOnly(allowed);
+    }
+
+    // ------------------------------------------------------------------
+    // users/{userId} - the account record the customer app writes on
+    // sign-up and sign-in. Screen: sign up, sign in, profile.
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if signedIn() && (uid() == userId || isAdmin());
+      allow list: if false;
+      allow create: if signedIn()
+                    && uid() == userId
+                    && request.resource.data.id is string
+                    && request.resource.data.id == userId
+                    && (!('isServiceProvider' in request.resource.data)
+                        || request.resource.data.isServiceProvider is bool);
+      allow update: if signedIn()
+                    && uid() == userId
+                    && request.resource.data.id == userId
+                    && (!('isServiceProvider' in request.resource.data)
+                        || request.resource.data.isServiceProvider is bool);
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // ServiceProviders/{providerId} - the provider's own record, keyed by
+    // their auth uid. Screens: provider list and provider detail (customer
+    // app); profile and edit profile (provider app); applications list
+    // (admin app).
+    // ------------------------------------------------------------------
+    match /ServiceProviders/{providerId} {
+      allow get: if signedIn()
+                 && (uid() == providerId
+                     || isAdmin()
+                     || resource.data.isVerified == true);
+      allow list: if signedIn() && resource.data.isVerified == true;
+
+      allow create: if signedIn()
+                    && uid() == providerId
+                    && request.resource.data.isVerified == false;
+      allow update: if signedIn()
+                    && uid() == providerId
+                    && request.resource.data.isVerified == resource.data.isVerified;
+
+      allow update: if isAdmin()
+                    && onlyTouches(['isVerified'])
+                    && request.resource.data.isVerified is bool;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Services/{serviceId} - the catalogue. Read by the services grid and the
+    // search field in both the customer and provider apps. No app writes it.
+    // ------------------------------------------------------------------
+    match /Services/{serviceId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Bookings/{bookingId} - opened by the customer, then moved by the
+    // provider (accept, reject, price, reschedule) and closed by the customer
+    // (pay, cancel). Screens: service details and the booking flow, bookings
+    // and payments (customer app); bookings and earnings (provider app).
+    // ------------------------------------------------------------------
+    match /Bookings/{bookingId} {
+      allow get, list: if signedIn()
+                       && (resource.data.userId == uid()
+                           || resource.data.serviceProviderId == uid()
+                           || isAdmin());
+
+      allow create: if signedIn()
+                    && request.resource.data.userId == uid()
+                    && request.resource.data.status == 'Requested'
+                    && request.resource.data.paymentStatus == 'pending'
+                    && request.resource.data.totalPayment == ''
+                    && request.resource.data.serviceProviderId is string
+                    && request.resource.data.serviceProviderId.size() > 0
+                    && request.resource.data.hourlyPayment is string;
+
+      allow update: if signedIn()
+                    && resource.data.userId == uid()
+                    && onlyTouches(['status', 'id', 'cancellationReason',
+                                    'cancellationDate', 'statusUpdatedAt',
+                                    'notes', 'timeSlot', 'imageLink',
+                                    'workDetails'])
+                    // Either the status is untouched, or the customer is closing
+                    // a booking that is still open. No reopening a completed one.
+                    && (request.resource.data.status == resource.data.status
+                        || (resource.data.status in ['Requested', 'Accepted']
+                            && request.resource.data.status in ['Completed', 'Cancelled']))
+                    && request.resource.data.userId == resource.data.userId
+                    && request.resource.data.serviceProviderId == resource.data.serviceProviderId
+                    && request.resource.data.totalPayment == resource.data.totalPayment
+                    && request.resource.data.paymentStatus == resource.data.paymentStatus
+                    && request.resource.data.id == bookingId;
+
+      allow update: if signedIn()
+                    && resource.data.serviceProviderId == uid()
+                    && onlyTouches(['status', 'bookingDateTime', 'totalPayment',
+                                    'paymentStatus', 'expectedArrivalTime',
+                                    'statusUpdatedAt'])
+                    // A provider accepts or rejects an open request. It cannot
+                    // mark work completed; only the customer closes a booking.
+                    && (request.resource.data.status == resource.data.status
+                        || (resource.data.status == 'Requested'
+                            && request.resource.data.status in ['Accepted', 'Rejected']))
+                    && request.resource.data.paymentStatus in ['pending', 'Requested']
+                    // The amount the provider asks for: digits, up to nine of them,
+                    // and at most two decimals. Not free text.
+                    && request.resource.data.totalPayment is string
+                    && (request.resource.data.totalPayment == ''
+                        || request.resource.data.totalPayment.matches('^[0-9]{1,9}([.][0-9]{1,2})?$'))
+                    && request.resource.data.userId == resource.data.userId
+                    && request.resource.data.serviceProviderId == resource.data.serviceProviderId;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // conversations/{conversationId} and its messages - one thread between a
+    // customer and a provider. Screens: the messages tab in both apps.
+    // ------------------------------------------------------------------
+    match /conversations/{conversationId} {
+      allow get, list: if signedIn() && uid() in resource.data.participants;
+      allow create: if signedIn()
+                    && uid() in request.resource.data.participants
+                    && request.resource.data.participants is list
+                    && request.resource.data.participants.size() <= 2;
+      allow update: if signedIn()
+                    && uid() in resource.data.participants
+                    && uid() in request.resource.data.participants
+                    && request.resource.data.participants == resource.data.participants;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function thread() {
+          return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        }
+        allow read: if signedIn() && uid() in thread().participants;
+        allow create: if signedIn()
+                      && uid() in thread().participants
+                      && request.resource.data.senderId == uid()
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 4000
+                      && request.resource.data.timestamp is timestamp;
+        allow update, delete: if false;
+      }
+    }
+
+    // Anything not named above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

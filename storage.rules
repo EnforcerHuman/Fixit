@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Fixit storage. The provider app uploads profile and document photos to
+// images/<timestamp>.jpg; the admin app and the customer app read them through
+// download URLs. Everything else is closed.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /images/{fileName} {
+      // Anyone signed in may add a photo; nobody may overwrite or remove one
+      // that is already there, so one provider cannot replace another's file.
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
