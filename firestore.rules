@@ -41,8 +41,17 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if signedIn() && (uid() == userId || isAdmin());
       allow list: if false;
-      allow create: if signedIn() && uid() == userId;
-      allow update: if signedIn() && uid() == userId;
+      allow create: if signedIn()
+                    && uid() == userId
+                    && request.resource.data.id is string
+                    && request.resource.data.id == userId
+                    && (!('isServiceProvider' in request.resource.data)
+                        || request.resource.data.isServiceProvider is bool);
+      allow update: if signedIn()
+                    && uid() == userId
+                    && request.resource.data.id == userId
+                    && (!('isServiceProvider' in request.resource.data)
+                        || request.resource.data.isServiceProvider is bool);
       allow delete: if false;
     }
 
@@ -109,7 +118,11 @@ service cloud.firestore {
                                     'cancellationDate', 'statusUpdatedAt',
                                     'notes', 'timeSlot', 'imageLink',
                                     'workDetails'])
-                    && request.resource.data.status in ['Requested', 'Completed', 'Cancelled']
+                    // Either the status is untouched, or the customer is closing
+                    // a booking that is still open. No reopening a completed one.
+                    && (request.resource.data.status == resource.data.status
+                        || (resource.data.status in ['Requested', 'Accepted']
+                            && request.resource.data.status in ['Completed', 'Cancelled']))
                     && request.resource.data.userId == resource.data.userId
                     && request.resource.data.serviceProviderId == resource.data.serviceProviderId
                     && request.resource.data.totalPayment == resource.data.totalPayment
@@ -121,10 +134,17 @@ service cloud.firestore {
                     && onlyTouches(['status', 'bookingDateTime', 'totalPayment',
                                     'paymentStatus', 'expectedArrivalTime',
                                     'statusUpdatedAt'])
-                    && request.resource.data.status in ['Accepted', 'Rejected', 'Completed']
+                    // A provider accepts or rejects an open request. It cannot
+                    // mark work completed; only the customer closes a booking.
+                    && (request.resource.data.status == resource.data.status
+                        || (resource.data.status == 'Requested'
+                            && request.resource.data.status in ['Accepted', 'Rejected']))
                     && request.resource.data.paymentStatus in ['pending', 'Requested']
+                    // The amount the provider asks for: digits, up to nine of them,
+                    // and at most two decimals. Not free text.
                     && request.resource.data.totalPayment is string
-                    && request.resource.data.totalPayment.size() <= 12
+                    && (request.resource.data.totalPayment == ''
+                        || request.resource.data.totalPayment.matches('^[0-9]{1,9}([.][0-9]{1,2})?$'))
                     && request.resource.data.userId == resource.data.userId
                     && request.resource.data.serviceProviderId == resource.data.serviceProviderId;
 
