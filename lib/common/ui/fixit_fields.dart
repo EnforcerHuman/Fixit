@@ -28,6 +28,7 @@ class FixitField extends StatefulWidget {
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
+  final int maxLines;
 
   const FixitField({
     super.key,
@@ -46,6 +47,7 @@ class FixitField extends StatefulWidget {
     this.maxLength,
     this.inputFormatters,
     this.autofocus = false,
+    this.maxLines = 1,
   });
 
   @override
@@ -79,6 +81,7 @@ class _FixitFieldState extends State<FixitField> {
           autofillHints: widget.autofillHints,
           maxLength: widget.maxLength,
           inputFormatters: widget.inputFormatters,
+          maxLines: widget.maxLines,
           style: FixitType.body,
           cursorColor: FixitColors.brand,
           decoration: InputDecoration(

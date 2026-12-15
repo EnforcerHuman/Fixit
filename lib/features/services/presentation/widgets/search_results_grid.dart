@@ -11,11 +11,12 @@ class SearchResultsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 10.0,
-        mainAxisSpacing: 10.0,
-        childAspectRatio: 3 / 2,
+        crossAxisSpacing: 16.0,
+        mainAxisSpacing: 16.0,
+        mainAxisExtent: 158,
       ),
       itemCount: services.length,
       itemBuilder: (context, index) {

@@ -25,8 +25,8 @@ class ServiceListingGrid extends StatelessWidget {
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             crossAxisSpacing: FixitSpace.md,
-            mainAxisSpacing: FixitSpace.md,
-            mainAxisExtent: 118,
+            mainAxisSpacing: FixitSpace.space4,
+            mainAxisExtent: 158,
           ),
           itemCount: services.length,
           itemBuilder: (context, index) {

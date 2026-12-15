@@ -1,6 +1,12 @@
+import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
+/// One pro in a glass list: frosted monogram, name, what they do, and the way
+/// to the profile.
+///
+/// The rating pill only appears when the data actually carries a rating; a
+/// placeholder number would read as a real score.
 class ServiceProviderCard extends StatelessWidget {
   final String name;
   final String profession;
@@ -19,105 +25,80 @@ class ServiceProviderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 172,
-      decoration: BoxDecoration(
-        color: FixitColors.surface,
-        borderRadius: BorderRadius.circular(FixitRadius.lg),
-        border: Border.all(color: FixitColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return FixitGlassCard(
+      onTap: onDetailsPressed,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: 96,
-            width: double.infinity,
-            child: imageUrl.trim().isEmpty
-                ? _fallback()
-                : Image.network(
-                    imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _fallback(),
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return Container(color: FixitColors.brandSoft);
-                    },
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name.trim().isEmpty ? 'Service provider' : name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: FixitColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  profession.trim().isEmpty ? 'General service' : profession,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: FixitColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
+          Row(
+            children: [
+              FixitFrostedMonogram(name: name, imageUrl: imageUrl, size: 50),
+              const SizedBox(width: FixitSpace.space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.star_rounded,
-                        size: 15, color: Color(0xFFF5A524)),
-                    const SizedBox(width: 3),
                     Text(
-                      rating.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: FixitColors.textPrimary,
-                      ),
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FixitType.bodyStrong.copyWith(fontSize: 16),
                     ),
-                    const Spacer(),
-                    SizedBox(
-                      height: 30,
-                      child: FilledButton(
-                        onPressed: onDetailsPressed,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 30),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(FixitRadius.pill),
-                          ),
-                          textStyle: const TextStyle(
-                              fontSize: 11.5, fontWeight: FontWeight.w600),
-                        ),
-                        child: const Text('Details'),
+                    const SizedBox(height: 3),
+                    Text(
+                      profession,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FixitType.small.copyWith(
+                        fontSize: 13,
+                        color: FixitColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
+              ),
+              if (rating > 0) ...[
+                const SizedBox(width: FixitSpace.space2),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: FixitSpace.space2,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: FixitColors.amberSoft.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(FixitRadius.pill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.star_rounded,
+                          size: 13, color: FixitColors.amber),
+                      const SizedBox(width: 3),
+                      Text(
+                        rating.toStringAsFixed(1),
+                        style: FixitType.small.copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: FixitColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
+            ],
+          ),
+          const SizedBox(height: FixitSpace.space3),
+          Text(
+            'View profile  →',
+            style: FixitType.bodyStrong.copyWith(
+              fontSize: 13,
+              color: FixitColors.brand,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _fallback() {
-    return Container(
-      color: FixitColors.brandSoft,
-      alignment: Alignment.center,
-      child: const Icon(Icons.person_rounded,
-          size: 34, color: FixitColors.brand),
     );
   }
 }

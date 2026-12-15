@@ -1,6 +1,11 @@
-import 'package:fixit/theme/app_theme.dart';
+import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:flutter/material.dart';
 
+/// The app's bottom navigation.
+///
+/// Four destinations: Home, City, Bookings and Messages. Profile moved out of
+/// the bar and onto the avatar in the home header, which is where the design
+/// puts it, so the bar stays four wide instead of five cramped.
 class BottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemTapped;
@@ -13,27 +18,9 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      backgroundColor: FixitColors.surface,
-      type: BottomNavigationBarType.fixed,
-      elevation: 0,
-      showUnselectedLabels: true,
-      selectedFontSize: 11.5,
-      unselectedFontSize: 11.5,
-      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
-      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
-      items: const <BottomNavigationBarItem>[
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.location_city), label: 'City'),
-        BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today_outlined), label: 'Bookings'),
-        BottomNavigationBarItem(icon: Icon(Icons.message), label: 'Messages'),
-        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-      ],
-      currentIndex: selectedIndex,
-      selectedItemColor: FixitColors.brand,
-      unselectedItemColor: FixitColors.textMuted,
-      onTap: onItemTapped,
+    return FixitBottomNav(
+      selectedIndex: selectedIndex,
+      onSelected: onItemTapped,
     );
   }
 }
