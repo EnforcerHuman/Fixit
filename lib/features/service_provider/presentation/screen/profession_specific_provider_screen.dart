@@ -131,10 +131,10 @@ class _LoadingGrid extends StatelessWidget {
         FixitSpace.gutter,
         FixitSpace.space6,
       ),
-      gridDelegate: ProviderListingBody.gridDelegate,
+      gridDelegate: ProviderListingBody.gridDelegateOf(context),
       itemCount: 4,
-      itemBuilder: (BuildContext context, int index) => const FixitSkeleton(
-        height: ProviderTile.height,
+      itemBuilder: (BuildContext context, int index) => FixitSkeleton(
+        height: ProviderTile.heightOf(context),
         radius: FixitRadius.lg,
       ),
     );

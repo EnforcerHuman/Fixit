@@ -18,8 +18,19 @@ class ProviderTile extends StatelessWidget {
   final ProviderListingItem provider;
   final VoidCallback onTap;
 
-  /// Fixed so tiles line up across a row and the price column can be scanned.
-  static const double height = 230;
+  /// Base height at the default text size. Fixed so tiles line up across a row
+  /// and the price column can be scanned; it scales with the system text size so
+  /// a larger font never clips the content, and every tile in a row uses the
+  /// same extent, so the rows still line up.
+  static const double baseHeight = 202;
+
+  /// The text size this tile is being laid out at, clamped to 2.0.
+  static double scaleOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+
+  /// Height for the current text size.
+  static double heightOf(BuildContext context) =>
+      baseHeight * scaleOf(context);
 
   const ProviderTile({
     super.key,
@@ -29,8 +40,9 @@ class ProviderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double s = scaleOf(context);
     return SizedBox(
-      height: height,
+      height: baseHeight * s,
       child: FixitCard(
         onTap: onTap,
         radius: FixitRadius.lg,
@@ -46,22 +58,28 @@ class ProviderTile extends StatelessWidget {
             // Reserved even when the provider is unverified, so names and rates
             // stay on the same line across the row.
             SizedBox(
-              height: 22,
+              height: 22 * s,
               child: provider.isVerified
                   ? const Align(
                       alignment: Alignment.centerLeft,
-                      child: FixitStatusChip(
-                        'Verified',
-                        tone: FixitStatusTone.success,
-                        dot: true,
-                        compact: true,
+                      // Shrinks to the tile rather than overflowing it when the
+                      // system text size grows.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: FixitStatusChip(
+                          'Verified',
+                          tone: FixitStatusTone.success,
+                          dot: true,
+                          compact: true,
+                        ),
                       ),
                     )
                   : null,
             ),
             const SizedBox(height: 9),
             SizedBox(
-              height: 39,
+              height: 39 * s,
               child: Text(
                 provider.name,
                 maxLines: 2,
@@ -77,10 +95,11 @@ class ProviderTile extends StatelessWidget {
             // job at all, so it always renders in full; the travel radius is the
             // least important thing on the tile and moves to its own quiet line.
             SizedBox(
-              height: 34,
+              height: 34 * s,
               child: Text(
                 provider.trade.isEmpty ? 'Service provider' : provider.trade,
                 maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: FixitType.small.copyWith(
                   fontSize: 12.5,
                   height: 1.35,
@@ -102,12 +121,12 @@ class ProviderTile extends StatelessWidget {
             const SizedBox(height: 6),
             _Price(provider: provider),
             const SizedBox(height: 5),
-            SizedBox(height: 17, child: _Trust(provider: provider)),
-            const Spacer(),
-            FixitTextLink(
-              'Book',
-              onPressed: onTap,
-              icon: Icons.arrow_forward_rounded,
+            // No action label and no chevron: the whole card is the tap, and a
+            // second affordance that only repeats it would claim to do
+            // something it does not.
+            SizedBox(
+              height: 17 * s,
+              child: _Trust(provider: provider),
             ),
           ],
         ),

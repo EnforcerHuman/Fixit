@@ -35,6 +35,30 @@ class PreviewApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Uri.base.queryParameters['scale'] == '2') {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildFixitTheme(),
+        home: Scaffold(
+          backgroundColor: const Color(0xFFE7EDF5),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: _Frame(
+              label: 'longest trade at 2.0 text scale',
+              textScale: 2,
+              child: Builder(
+                builder: (BuildContext context) => ProviderListingBody(
+                  providers: _longestTrades(),
+                  trade: 'Longest trade',
+                  onOpen: (_) {},
+                  onBrowseOther: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildFixitTheme(),
@@ -90,32 +114,7 @@ class PreviewApp extends StatelessWidget {
                 label: 'longest trade (layout test, not live data)',
                 child: Builder(
                   builder: (BuildContext context) => ProviderListingBody(
-                    providers: <ProviderListingItem>[
-                      ProviderListingItem.fromDocument(
-                        const <String, dynamic>{
-                          'id': 'x1',
-                          'name': 'Interior fit-out',
-                          'serviceArea': 'Interior Designing',
-                          'serviceTypes': '10-20 k.m',
-                          'hourlyPay': '450',
-                          'experience': '4-5 years',
-                          'isVerified': true,
-                        },
-                        completedJobs: 3,
-                      ),
-                      ProviderListingItem.fromDocument(
-                        const <String, dynamic>{
-                          'id': 'x2',
-                          'name': 'Appliance care',
-                          'serviceArea': 'Appliance Service',
-                          'serviceTypes': '20+ k.m',
-                          'hourlyPay': '300',
-                          'experience': '2-4 years',
-                          'isVerified': true,
-                        },
-                        completedJobs: 0,
-                      ),
-                    ],
+                    providers: _longestTrades(),
                     trade: 'Longest trade',
                     onOpen: (_) {},
                     onBrowseOther: () {},
@@ -130,11 +129,47 @@ class PreviewApp extends StatelessWidget {
   }
 }
 
+/// The two longest trade names in the Services collection, as literals. Not
+/// live data: this frame exists to prove a long trade renders in full.
+List<ProviderListingItem> _longestTrades() {
+  return <ProviderListingItem>[
+    ProviderListingItem.fromDocument(
+      const <String, dynamic>{
+        'id': 'x1',
+        'name': 'Interior fit-out',
+        'serviceArea': 'Interior Designing',
+        'serviceTypes': '10-20 k.m',
+        'hourlyPay': '450',
+        'experience': '4-5 years',
+        'isVerified': true,
+      },
+      completedJobs: 3,
+    ),
+    ProviderListingItem.fromDocument(
+      const <String, dynamic>{
+        'id': 'x2',
+        'name': 'Appliance care',
+        'serviceArea': 'Appliance Service',
+        'serviceTypes': '20+ k.m',
+        'hourlyPay': '300',
+        'experience': '2-4 years',
+        'isVerified': true,
+      },
+      completedJobs: 0,
+    ),
+  ];
+}
+
 class _Frame extends StatelessWidget {
   final String label;
   final Widget child;
+  final double textScale;
 
-  const _Frame({required this.label, required this.child});
+  const _Frame({
+    required this.label,
+    required this.child,
+    this.textScale = 1,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -160,9 +195,10 @@ class _Frame extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: MediaQuery(
-                data: const MediaQueryData(
-                  size: Size(390, 844),
+                data: MediaQueryData(
+                  size: const Size(390, 844),
                   devicePixelRatio: 1,
+                  textScaler: TextScaler.linear(textScale),
                 ),
                 child: child,
               ),

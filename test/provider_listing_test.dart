@@ -174,6 +174,16 @@ void main() {
       expect(find.byType(Image), findsNothing);
     });
 
+    testWidgets('the tile carries no second action of its own', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, ProviderTile(provider: _item(), onTap: () {}));
+      // The card is the tap. A Book label or a chevron here would only repeat
+      // the tap and claim to do something it does not.
+      expect(find.text('Book'), findsNothing);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    });
+
     testWidgets('the whole tile takes the tap', (WidgetTester tester) async {
       int taps = 0;
       await _pump(
@@ -270,7 +280,78 @@ void main() {
       // Two lines are allowed; what must never happen is the trade being cut.
       expect(trade.didExceedMaxLines, isFalse);
       expect(trade.text.toPlainText(), 'Interior Designing');
+      expect(trade.overflow, TextOverflow.ellipsis);
       expect(find.text('Travels 20+ km'), findsNWidgets(2));
+    });
+  });
+
+  group('at 2.0 text scale the grid adapts', () {
+    testWidgets('one column, taller tiles, and the trade still fits', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildFixitTheme(),
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(390, 900),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: SizedBox(
+                width: 390,
+                height: 900,
+                child: ProviderListingBody(
+                  providers: <ProviderListingItem>[
+                    ProviderListingItem.fromDocument(
+                      _doc(
+                        id: 'a',
+                        name: 'Aaaro',
+                        trade: 'Interior Designing',
+                        rate: '120',
+                      ),
+                      completedJobs: 5,
+                    ),
+                    ProviderListingItem.fromDocument(
+                      _doc(
+                        id: 'b',
+                        name: 'Melbin',
+                        trade: 'Appliance Service',
+                        rate: '230',
+                      ),
+                      completedJobs: 0,
+                    ),
+                  ],
+                  trade: 'All providers',
+                  onOpen: (_) {},
+                  onBrowseOther: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final RenderParagraph trade =
+          tester.renderObject<RenderParagraph>(find.text('Interior Designing'));
+      // At 2.0 the grid drops to one column and the tile grows, so the longest
+      // trade still renders in full. The ellipsis stays on the paragraph as the
+      // backstop for anything beyond that: visible degradation, never a silent
+      // cut.
+      expect(trade.didExceedMaxLines, isFalse);
+      expect(trade.overflow, TextOverflow.ellipsis);
+      expect(
+        ProviderTile.heightOf(
+          tester.element(find.byType(ProviderTile).first),
+        ),
+        greaterThan(ProviderTile.baseHeight),
+      );
+      // Half-width tiles cannot hold a rate at this size, so the grid drops to
+      // one column rather than clipping the price.
+      final Offset first = tester.getTopLeft(find.byType(ProviderTile).first);
+      final Offset second = tester.getTopLeft(find.byType(ProviderTile).last);
+      expect(second.dx, first.dx);
+      expect(second.dy, greaterThan(first.dy));
     });
   });
 

@@ -64,7 +64,7 @@ class _ProviderGridWidgetState extends State<ProviderGridWidget> {
 
         return GridView.builder(
           padding: widget.padding,
-          gridDelegate: ProviderListingBody.gridDelegate,
+          gridDelegate: ProviderListingBody.gridDelegateOf(context),
           itemCount: items.length,
           itemBuilder: (BuildContext context, int index) {
             final ProviderListingItem provider = items[index];

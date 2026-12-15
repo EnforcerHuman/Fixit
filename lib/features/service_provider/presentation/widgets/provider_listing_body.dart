@@ -25,14 +25,19 @@ class ProviderListingBody extends StatelessWidget {
     required this.onBrowseOther,
   });
 
-  /// Two columns of [ProviderTile.height], with the page gutter on both sides.
-  static const SliverGridDelegate gridDelegate =
-      SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 2,
-    crossAxisSpacing: FixitSpace.space3,
-    mainAxisSpacing: FixitSpace.space3,
-    mainAxisExtent: ProviderTile.height,
-  );
+  /// The grid follows the text size. Two columns at the default size; one
+  /// column once the system font is large enough that a half-width tile can no
+  /// longer hold a rate, a trade and a job count without cutting them. The row
+  /// height comes from the tile, so a row is always the same height.
+  static SliverGridDelegate gridDelegateOf(BuildContext context) {
+    final double scale = ProviderTile.scaleOf(context);
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: scale >= 1.4 ? 1 : 2,
+      crossAxisSpacing: FixitSpace.space3,
+      mainAxisSpacing: FixitSpace.space3,
+      mainAxisExtent: ProviderTile.heightOf(context),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +80,7 @@ class ProviderListingBody extends StatelessWidget {
         FixitSpace.gutter,
         FixitSpace.space6,
       ),
-      gridDelegate: gridDelegate,
+      gridDelegate: gridDelegateOf(context),
       itemCount: sorted.length,
       itemBuilder: (BuildContext context, int index) {
         final ProviderListingItem provider = sorted[index];
