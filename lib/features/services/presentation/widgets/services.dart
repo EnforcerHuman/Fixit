@@ -23,12 +23,14 @@ class ServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) => ServicePhoto(
-              serviceName: serviceName,
-              imageUrl: imageUrl,
-              width: constraints.maxWidth,
-              height: constraints.maxWidth * 0.66,
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) => ServicePhoto(
+                serviceName: serviceName,
+                imageUrl: imageUrl,
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+              ),
             ),
           ),
           const SizedBox(height: FixitSpace.space2),

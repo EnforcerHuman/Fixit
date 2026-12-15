@@ -1,5 +1,7 @@
 import 'package:fixit/common/ui/fixit_service_photo.dart';
 import 'package:fixit/common/widgets/state_views.dart';
+import 'package:fixit/features/services/data/model/services_model.dart';
+import 'package:fixit/features/services/presentation/widgets/service_listing_grid.dart';
 import 'package:fixit/features/services/presentation/widgets/services.dart';
 import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -96,5 +98,54 @@ void main() {
     expect(photo.errorBuilder, isNotNull);
     expect(find.byIcon(Icons.home_repair_service_rounded), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  Future<void> pumpGridAt(WidgetTester tester, double width) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = Size(width, 600);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildFixitTheme(),
+        home: Scaffold(
+          body: ServiceListingGrid(
+            services: <ServicesModel>[
+              ServicesModel(name: 'Electrician', imageUrl: ''),
+              ServicesModel(name: 'HVAC Services', imageUrl: ''),
+              ServicesModel(name: 'Appliance service', imageUrl: ''),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('the service grid fits its card at phone, tablet and desktop widths',
+      (WidgetTester tester) async {
+    for (final double width in <double>[360, 560, 700, 900, 1024, 1280]) {
+      await pumpGridAt(tester, width);
+      expect(tester.takeException(), isNull, reason: 'width $width');
+    }
+  });
+
+  testWidgets('the grid counts columns from its width and sizes the cell to match',
+      (WidgetTester tester) async {
+    Future<SliverGridDelegateWithFixedCrossAxisCount> delegateAt(
+        double width) async {
+      await pumpGridAt(tester, width);
+      final GridView grid = tester.widget<GridView>(find.byType(GridView));
+      return grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    }
+
+    expect((await delegateAt(360)).crossAxisCount, 2);
+    expect((await delegateAt(700)).crossAxisCount, 3);
+    final SliverGridDelegateWithFixedCrossAxisCount wide =
+        await delegateAt(1024);
+    expect(wide.crossAxisCount, 4);
+    // A four-column cell on 1024 is about 230 wide. The photo is capped, so the
+    // cell is the ceiling plus the two lines of name, not 0.66 of the cell.
+    expect(wide.mainAxisExtent, greaterThan(150));
+    expect(wide.mainAxisExtent, lessThan(150 + 8 + 45));
   });
 }
