@@ -8,7 +8,11 @@ import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class OnBoardingScreen extends StatefulWidget {
-  const OnBoardingScreen({super.key});
+  /// Opens on a later page. Used by the preview build for screenshots; the app
+  /// always opens on the first page.
+  final int initialPage;
+
+  const OnBoardingScreen({super.key, this.initialPage = 0});
 
   @override
   State<OnBoardingScreen> createState() => _OnBoardingScreenState();
@@ -16,11 +20,15 @@ class OnBoardingScreen extends StatefulWidget {
 
 class _OnBoardingScreenState extends State<OnBoardingScreen> {
   int selectPage = 0;
-  final PageController controller = PageController();
+  late final PageController controller;
+
+
 
   @override
   void initState() {
     super.initState();
+    selectPage = widget.initialPage;
+    controller = PageController(initialPage: widget.initialPage);
     controller.addListener(() {
       final int page = controller.page?.round() ?? 0;
       if (page != selectPage) {

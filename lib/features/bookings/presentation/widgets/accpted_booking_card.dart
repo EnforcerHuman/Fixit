@@ -1,10 +1,13 @@
-import 'package:fixit/common/common_widgets/button.dart';
+import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:fixit/features/payment/data/payment_options_model.dart';
 import 'package:fixit/features/payment/presentation/bloc/bloc/payment_bloc.dart';
 import 'package:fixit/features/payment/presentation/bloc/bloc/payment_event.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// An accepted booking: the provider said yes, and if they have asked for the
+/// payment the card carries the one action that settles it.
 class AccptedBookingCard extends StatelessWidget {
   final String bookingId;
   final String service;
@@ -28,84 +31,98 @@ class AccptedBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final isSmallScreen = width < 600;
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Card(
-            elevation: 6,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(isSmallScreen ? 16.0 : 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.plumbing, size: isSmallScreen ? 24 : 32),
-                      const SizedBox(width: 8),
-                      Text(
-                        service,
-                        style: TextStyle(
-                          fontSize: isSmallScreen ? 18 : 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: isSmallScreen ? 12 : 16),
-                  _buildInfoRow(
-                      'Amount per hour', '₹${amount.toStringAsFixed(2)}'),
-                  const SizedBox(height: 8),
-                  _buildInfoRow('Booking date', bookingDate),
-                  const SizedBox(height: 8),
-                  _buildInfoRow('Provider name', partnerName, isBlue: true),
-                  SizedBox(height: isSmallScreen ? 16 : 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: isPaymentRequested == true
-                            ? Expanded(
-                                child: RoundButton(
-                                  title: 'Pay  Now',
-                                  onPressed: () {
-                                    BlocProvider.of<PaymentBloc>(context).add(
-                                        MakePayment(
-                                            razorPayOptions!, bookingId));
-                                  },
-                                ),
-                              )
-                            : const Text(''),
-                      ),
-                    ],
-                  ),
-                ],
+    final bool wantsPayment = isPaymentRequested == true;
+    return FixitCard(
+      padding: const EdgeInsets.all(FixitSpace.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const FixitIconTile.soft(icon: Icons.handyman_rounded, size: 42),
+              const SizedBox(width: FixitSpace.space3),
+              Expanded(
+                child: Text(
+                  service,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FixitType.bodyStrong.copyWith(fontSize: 15.5),
+                ),
               ),
-            ),
+              const FixitStatusChip('Accepted',
+                  tone: FixitStatusTone.success, dot: true),
+            ],
           ),
-        );
-      },
+          const SizedBox(height: FixitSpace.space3),
+          const Divider(height: 1, color: FixitColors.border),
+          const SizedBox(height: FixitSpace.space3),
+          BookingInfoRow(
+            icon: Icons.payments_outlined,
+            label: 'Amount per hour',
+            value: '₹${amount.toStringAsFixed(2)}',
+          ),
+          const SizedBox(height: FixitSpace.space2),
+          BookingInfoRow(
+            icon: Icons.event_outlined,
+            label: 'Booking date',
+            value: bookingDate,
+          ),
+          const SizedBox(height: FixitSpace.space2),
+          BookingInfoRow(
+            icon: Icons.person_outline_rounded,
+            label: 'Provider name',
+            value: partnerName,
+          ),
+          if (wantsPayment) ...[
+            const SizedBox(height: FixitSpace.space3),
+            FixitButton(
+              'Pay now',
+              icon: Icons.lock_outline_rounded,
+              onPressed: () {
+                BlocProvider.of<PaymentBloc>(context)
+                    .add(MakePayment(razorPayOptions!, bookingId));
+              },
+            ),
+          ],
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildInfoRow(String label, String value, {bool isBlue = false}) {
+/// One labelled fact inside a booking card.
+class BookingInfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const BookingInfoRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Colors.grey[600])),
+        Icon(icon, size: 16, color: FixitColors.textMuted),
+        const SizedBox(width: FixitSpace.space2),
         Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: isBlue ? Colors.blue : null,
+          label,
+          style: FixitType.small.copyWith(color: FixitColors.textSecondary),
+        ),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.right,
+            style: FixitType.bodyStrong.copyWith(fontSize: 13.5),
           ),
         ),
       ],

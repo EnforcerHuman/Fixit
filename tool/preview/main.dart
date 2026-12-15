@@ -2,6 +2,7 @@ import 'package:fixit/features/Profile/data/user_datasource.dart';
 import 'package:fixit/features/Profile/domain/usecases/user_details.dart';
 import 'package:fixit/features/Profile/presentation/bloc/user_details/user_details_bloc.dart';
 import 'package:fixit/features/authentication/data/datasources/firebase_phone_auth_services.dart';
+import 'system_screen.dart';
 import 'package:fixit/features/authentication/presentation/bloc/User/user_bloc.dart';
 import 'package:fixit/features/authentication/presentation/bloc/forgot_password/forgot_password_bloc.dart';
 import 'package:fixit/features/authentication/presentation/bloc/sign_in/sign_in_bloc.dart';
@@ -40,17 +41,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 
 import 'package:fixit/common/onboarding/onboarding.dart';
-import 'package:fixit/common/onboarding/starting_screen.dart';
-import 'package:fixit/features/authentication/presentation/screens/forgot_password_screen.dart';
-import 'package:fixit/features/authentication/presentation/screens/otp_screen.dart';
-import 'package:fixit/features/authentication/presentation/screens/sign_in_screen.dart';
-import 'package:fixit/features/authentication/presentation/screens/sign_up_screen.dart';
-import 'package:fixit/features/home/presentation/screens/splash_screen.dart';
+import 'package:fixit/features/bookings/presentation/screens/all_bookings_screen.dart';
+import 'package:fixit/features/bookings/presentation/screens/adress_collection_page.dart';
+import 'package:fixit/features/bookings/presentation/screens/location_screen.dart';
+import 'package:fixit/features/bookings/presentation/screens/service_details.dart';
+import 'package:fixit/features/bookings/presentation/widgets/booking_card.dart';
+import 'package:fixit/features/bookings/presentation/widgets/accpted_booking_card.dart';
+import 'package:fixit/features/bookings/presentation/widgets/completed_booking_card.dart';
+import 'package:fixit/features/chat/presentation/pages/conversation_list_screen.dart';
+import 'package:fixit/features/Profile/presentation/screens/profile_screen.dart';
 import 'package:fixit/features/main_navigation/presentation/screens/main_screen.dart';
+import 'package:fixit/features/service_provider/presentation/screen/search_by_location_screen.dart';
+import 'package:fixit/features/service_provider/presentation/screen/service_provider_details_screen.dart';
+import 'package:fixit/features/service_provider/presentation/screen/service_provider_listing_screen.dart';
 import 'package:fixit/features/services/presentation/screens/service_listing_screen.dart';
-import 'package:fixit/theme/app_theme.dart';
+import 'dart:convert';
 
-import 'system_screen.dart';
+import 'package:fixit/theme/app_theme.dart';
 
 /// Preview entrypoint for screenshots of screens that normally sit behind the
 /// login flow. Same blocs as the real app, starting at the tabbed main screen.
@@ -67,6 +74,244 @@ void main() async {
     ),
   );
   runApp(const PreviewApp());
+}
+
+Widget _screenFor(String? screen) {
+  switch (screen) {
+    case 'system':
+      return const DesignSystemScreen();
+    case 'listing':
+      return const ServiceListingScreen();
+    case 'dump-detail':
+      return const Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(child: _DetailDump()),
+      );
+    case 'dump':
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: BlocBuilder<ServiceProviderBloc, ServiceProviderState>(
+            builder: (context, state) {
+              if (state is ServiceProviderLoaded && state.providers.isNotEmpty) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    const JsonEncoder.withIndent('  ')
+                        .convert(state.providers.first),
+                    style: const TextStyle(fontSize: 11, color: Colors.black),
+                  ),
+                );
+              }
+              return const Center(child: Text('loading'));
+            },
+          ),
+        ),
+      );
+    case 'service-details':
+      return Scaffold(
+        backgroundColor: FixitColors.canvas,
+        body: ServiceDetailsBody(
+          providerDetails: const <String, dynamic>{
+            'serviceArea': 'Plumbing',
+            'hourlyPay': 450,
+          },
+          onNext: (_) {},
+          onBack: () {},
+        ),
+      );
+    case 'address':
+      return const _AddressPreview();
+    case 'location':
+      return const LocationScreen(
+        providerId: 'preview',
+        latitude: 9.9816,
+        longitude: 76.2999,
+      );
+    case 'booking-card':
+      return Scaffold(
+        backgroundColor: FixitColors.canvas,
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              BookingCard(
+                service: 'AC service and gas top-up',
+                amount: 450,
+                bookingDate: 'Tomorrow, 10:00 AM',
+                partnerName: 'Sreejith K',
+                onButtonPressed: () {},
+              ),
+              const SizedBox(height: 12),
+              ConversationRow(
+                providerName: 'Sreejith K',
+                lastMessage: 'I can be there by ten.',
+                time: '9:41 AM',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+    case 'booking-accepted':
+      return Scaffold(
+        backgroundColor: FixitColors.canvas,
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              AccptedBookingCard(
+                bookingId: 'preview',
+                service: 'AC service and gas top-up',
+                amount: 450,
+                bookingDate: 'Tomorrow, 10:00 AM',
+                partnerName: 'Sreejith K',
+                isPaymentRequested: true,
+                razorPayOptions: null,
+                onButtonPressed: () {},
+              ),
+              const SizedBox(height: 12),
+              AccptedBookingCard(
+                bookingId: 'preview',
+                service: 'Deep clean, two bedrooms',
+                amount: 300,
+                bookingDate: 'Sat, 4:30 PM',
+                partnerName: 'Anitha M',
+                isPaymentRequested: false,
+                onButtonPressed: () {},
+              ),
+              const SizedBox(height: 12),
+              CompletedBookingCard(
+                service: 'Tap and pipe repair',
+                amount: 750,
+                bookingDate: '12 Dec, 9:00 AM',
+                partnerName: 'Stephen T',
+                onButtonPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+    case 'bookings':
+      return AllBookingsScreen();
+    case 'messages':
+      return const ConversationListScreen();
+    case 'providers':
+      return const ServiceProviderListingScreen();
+    case 'detail-missing':
+      // A real screen, a real failed read: the error branch with its retry.
+      return const ServiceProviderDetailsScreen(id: 'not-a-real-provider');
+    case 'detail-empty':
+      // A pro with no bio and no completed jobs: the two states the real data
+      // will hit, drawn by the same widgets the screen uses.
+      return Scaffold(
+        backgroundColor: FixitColors.canvas,
+        body: ProviderDetailBody(
+        providerDetails: const <String, dynamic>{
+          'name': 'Anand R',
+          'serviceArea': 'Plumbing',
+          'profileImage': '',
+          'info': '',
+          'experience': '3 years',
+        },
+        completedCount: 0,
+        onBook: () {},
+        ),
+      );
+    case 'detail-loading':
+      return const ProviderDetailLoadingState();
+    case 'detail-error':
+      return ProviderDetailErrorState(onBack: () {});
+    case 'profile':
+      return const ProfileScreen();
+    case 'city':
+      return const SearchByLocationScreen();
+    case 'onboarding':
+      return OnBoardingScreen(
+        initialPage: int.tryParse(Uri.base.queryParameters['page'] ?? '1') == null
+            ? 0
+            : int.parse(Uri.base.queryParameters['page']!) - 1,
+      );
+    default:
+      return const MainScreen();
+  }
+}
+
+class _DetailDump extends StatefulWidget {
+  const _DetailDump();
+
+  @override
+  State<_DetailDump> createState() => _DetailDumpState();
+}
+
+class _DetailDumpState extends State<_DetailDump> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context
+          .read<ProviderDetailsBloc>()
+          .add(GetProviderDetails('KzAZTA9vKPYKeE0cqu6BDunGlwz1'));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ProviderDetailsBloc, ProviderDetailsState>(
+      builder: (context, state) {
+        if (state is ProviderDetailsLoaded) {
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(10),
+            child: Text(
+              const JsonEncoder.withIndent('  ').convert(state.providerDetails),
+              style: const TextStyle(fontSize: 11, color: Colors.black),
+            ),
+          );
+        }
+        return Center(child: Text(state.runtimeType.toString()));
+      },
+    );
+  }
+}
+
+/// The address step with a real provider loaded, so the time slots come from
+/// that provider's own working hours rather than from a fixture.
+class _AddressPreview extends StatefulWidget {
+  const _AddressPreview();
+
+  @override
+  State<_AddressPreview> createState() => _AddressPreviewState();
+}
+
+class _AddressPreviewState extends State<_AddressPreview> {
+  bool _requested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load(null));
+  }
+
+  void _load(ServiceProviderState? state) {
+    if (_requested) return;
+    final ServiceProviderState current =
+        state ?? context.read<ServiceProviderBloc>().state;
+    if (current is ServiceProviderLoaded && current.providers.isNotEmpty) {
+      _requested = true;
+      context
+          .read<ProviderDetailsBloc>()
+          .add(GetProviderDetails(current.providers.first['id']));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<ServiceProviderBloc, ServiceProviderState>(
+      listenWhen: (_, state) => state is ServiceProviderLoaded,
+      listener: (context, state) => _load(state),
+      child: const AdressCollectionPage(),
+    );
+  }
 }
 
 class PreviewApp extends StatelessWidget {
@@ -133,41 +378,10 @@ class PreviewApp extends StatelessWidget {
         title: 'Fixit preview',
         theme: buildFixitTheme(),
         debugShowCheckedModeBanner: false,
-        // ?screen=<name> opens a single screen directly so it can be
-        // screenshotted without walking the flow; the default is the tabbed
-        // app so the bottom navigation can be exercised.
+        // ?screen=listing opens a single screen directly; the default is the
+        // tabbed app so the bottom navigation can be exercised.
         home: _screenFor(Uri.base.queryParameters['screen']),
       ),
     );
-  }
-}
-
-Widget _screenFor(String? screen) {
-  switch (screen) {
-    case 'system':
-      return const DesignSystemScreen();
-    case 'splash':
-      return const Scaffold(body: SplashView());
-    case 'starting':
-      return const StartingScreen();
-    case 'onboarding':
-      return const OnBoardingScreen();
-    case 'signin':
-      return const LoginScreen();
-    case 'signup':
-      return const SignUpScreen();
-    case 'otp':
-      return const OtpScreen(
-        verificationId: 'preview-verification-id',
-        password: 'preview-password',
-        phone: '+91 62824 31089',
-        email: 'melbin.babu@example.com',
-      );
-    case 'forgot':
-      return const ForgotPasswordScreen();
-    case 'listing':
-      return const ServiceListingScreen();
-    default:
-      return const MainScreen();
   }
 }

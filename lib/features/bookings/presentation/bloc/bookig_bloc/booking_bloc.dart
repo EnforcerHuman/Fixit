@@ -84,6 +84,9 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     on<UpdateHourlyPayment>((event, emit) {
       booking = booking.copyWith(hourlyPayment: event.hourlyPayment);
     });
+    on<UpdateTimeSlot>((event, emit) {
+      booking = booking.copyWith(timeSlot: event.timeSlot);
+    });
     on<SubmitBookingData>((event, emit) async {
       String userId = await AuthLocalDataService.getUserId();
       String userName = await AuthLocalDataService.getUserName();

@@ -81,4 +81,10 @@ class UpdateHourlyPayment extends BookingEvent {
   UpdateHourlyPayment(this.hourlyPayment);
 }
 
+class UpdateTimeSlot extends BookingEvent {
+  final String timeSlot;
+
+  UpdateTimeSlot(this.timeSlot);
+}
+
 class SubmitBookingData extends BookingEvent {}

@@ -1,5 +1,9 @@
+import 'package:fixit/common/ui/fixit_ui.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
+/// The service a booking is for, and what it costs. Only the two facts the
+/// record actually carries: the trade and the hourly pay.
 class CustomServiceCard extends StatelessWidget {
   final String serviceType;
   final String price;
@@ -12,43 +16,50 @@ class CustomServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  serviceType,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                // Uncomment and use the image if needed
-                // Image.asset('assets/wiring_icon.png', width: 40, height: 40),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _buildInfoRow('Type', serviceType),
-            _buildInfoRow('Price', '$price/hour'),
-            _buildInfoRow('Material', 'Not Included'),
-            _buildInfoRow('Traveling', 'Free'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return FixitCard(
+      padding: const EdgeInsets.all(FixitSpace.space4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16)),
-          Text(value, style: const TextStyle(fontSize: 16)),
+          Row(
+            children: [
+              const FixitIconTile.soft(icon: Icons.handyman_rounded, size: 46),
+              const SizedBox(width: FixitSpace.space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      serviceType,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: FixitType.bodyStrong.copyWith(fontSize: 17),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: FixitSpace.space3),
+          const Divider(height: 1, color: FixitColors.border),
+          const SizedBox(height: FixitSpace.space3),
+          Row(
+            children: [
+              Icon(Icons.payments_outlined,
+                  size: 16, color: FixitColors.textMuted),
+              const SizedBox(width: FixitSpace.space2),
+              Text(
+                'Price',
+                style: FixitType.small.copyWith(color: FixitColors.textSecondary),
+              ),
+              const Spacer(),
+              Text(
+                price.isEmpty ? 'Not set' : '₹$price/hour',
+                style: FixitType.bodyStrong.copyWith(fontSize: 13.5),
+              ),
+            ],
+          ),
         ],
       ),
     );
