@@ -4,6 +4,7 @@ import 'package:fixit/features/service_provider/presentation/widgets/provider_li
 import 'package:fixit/features/service_provider/presentation/widgets/provider_tile.dart';
 import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _doc({
@@ -230,6 +231,46 @@ void main() {
       );
       await tester.tap(find.text('Book Stephen'));
       expect(books, 1);
+    });
+  });
+
+  group('the trade always renders in full at phone width', () {
+    // "Interior Designing" is the longest name in the Services collection, so
+    // it is the one that has to fit without an ellipsis in a 173 wide tile.
+    testWidgets('the longest real trade is not clipped', (
+      WidgetTester tester,
+    ) async {
+      final List<ProviderListingItem> items = <ProviderListingItem>[
+        ProviderListingItem.fromDocument(
+          _doc(
+            id: 'a',
+            name: 'Aaaro',
+            trade: 'Interior Designing',
+            rate: '120',
+          ),
+          completedJobs: 5,
+        ),
+        ProviderListingItem.fromDocument(
+          _doc(id: 'b', name: 'Melbin', trade: 'Appliance Service', rate: '230'),
+          completedJobs: 0,
+        ),
+      ];
+      await _pump(
+        tester,
+        ProviderListingBody(
+          providers: items,
+          trade: 'All providers',
+          onOpen: (_) {},
+          onBrowseOther: () {},
+        ),
+      );
+
+      final RenderParagraph trade =
+          tester.renderObject<RenderParagraph>(find.text('Interior Designing'));
+      // Two lines are allowed; what must never happen is the trade being cut.
+      expect(trade.didExceedMaxLines, isFalse);
+      expect(trade.text.toPlainText(), 'Interior Designing');
+      expect(find.text('Travels 20+ km'), findsNWidgets(2));
     });
   });
 

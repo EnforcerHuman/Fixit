@@ -19,7 +19,7 @@ class ProviderTile extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Fixed so tiles line up across a row and the price column can be scanned.
-  static const double height = 208;
+  static const double height = 230;
 
   const ProviderTile({
     super.key,
@@ -73,33 +73,32 @@ class ProviderTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            // The trade truncates first so the travel radius stays readable.
-            Row(
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    provider.trade.isEmpty ? 'Service provider' : provider.trade,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: FixitType.small.copyWith(
-                      fontSize: 12.5,
-                      height: 1.35,
-                      color: FixitColors.textSecondary,
-                    ),
-                  ),
+            // The trade is the field that says whether this provider does the
+            // job at all, so it always renders in full; the travel radius is the
+            // least important thing on the tile and moves to its own quiet line.
+            SizedBox(
+              height: 34,
+              child: Text(
+                provider.trade.isEmpty ? 'Service provider' : provider.trade,
+                maxLines: 2,
+                style: FixitType.small.copyWith(
+                  fontSize: 12.5,
+                  height: 1.35,
+                  color: FixitColors.textSecondary,
                 ),
-                if (provider.radius.isNotEmpty)
-                  Text(
-                    ' · ${provider.radius}',
-                    maxLines: 1,
-                    style: FixitType.small.copyWith(
-                      fontSize: 12.5,
-                      height: 1.35,
-                      color: FixitColors.textSecondary,
-                    ),
-                  ),
-              ],
+              ),
             ),
+            if (provider.radius.isNotEmpty)
+              Text(
+                'Travels ${provider.radius}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: FixitType.small.copyWith(
+                  fontSize: 11.5,
+                  height: 1.3,
+                  color: FixitColors.textMuted,
+                ),
+              ),
             const SizedBox(height: 6),
             _Price(provider: provider),
             const SizedBox(height: 5),

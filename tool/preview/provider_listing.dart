@@ -1,4 +1,6 @@
 import 'package:fixit/features/service_provider/data/data_sources/service_provider_data_source.dart';
+import 'package:fixit/features/service_provider/domain/provider_listing_item.dart';
+import 'package:fixit/features/service_provider/presentation/widgets/provider_listing_body.dart';
 import 'package:fixit/features/service_provider/data/data_sources/service_provider_search.dart';
 import 'package:fixit/features/service_provider/presentation/bloc/profession_specific_bloc/profession_specific_bloc.dart';
 import 'package:fixit/features/service_provider/presentation/bloc/search_bloc/service_provider_search_bloc.dart';
@@ -82,6 +84,42 @@ class PreviewApp extends StatelessWidget {
                     ),
                   ],
                   child: const ServiceProviderListingScreen(),
+                ),
+              ),
+              _Frame(
+                label: 'longest trade (layout test, not live data)',
+                child: Builder(
+                  builder: (BuildContext context) => ProviderListingBody(
+                    providers: <ProviderListingItem>[
+                      ProviderListingItem.fromDocument(
+                        const <String, dynamic>{
+                          'id': 'x1',
+                          'name': 'Interior fit-out',
+                          'serviceArea': 'Interior Designing',
+                          'serviceTypes': '10-20 k.m',
+                          'hourlyPay': '450',
+                          'experience': '4-5 years',
+                          'isVerified': true,
+                        },
+                        completedJobs: 3,
+                      ),
+                      ProviderListingItem.fromDocument(
+                        const <String, dynamic>{
+                          'id': 'x2',
+                          'name': 'Appliance care',
+                          'serviceArea': 'Appliance Service',
+                          'serviceTypes': '20+ k.m',
+                          'hourlyPay': '300',
+                          'experience': '2-4 years',
+                          'isVerified': true,
+                        },
+                        completedJobs: 0,
+                      ),
+                    ],
+                    trade: 'Longest trade',
+                    onOpen: (_) {},
+                    onBrowseOther: () {},
+                  ),
                 ),
               ),
             ],
