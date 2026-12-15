@@ -1,8 +1,11 @@
-import 'package:fixit/common/color_extension.dart';
+import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:flutter/material.dart';
 
 enum RoundButtonType { bgGradient, bgSGradient, textGradient }
 
+/// The app's original button. Kept so screens written before the design system
+/// keep working; it now draws the design system's primary button so the two
+/// cannot drift apart.
 class RoundButton extends StatelessWidget {
   final String title;
   final RoundButtonType type;
@@ -22,57 +25,19 @@ class RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          color: Tcolor.primaryColor1,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: type == RoundButtonType.bgGradient ||
-                  type == RoundButtonType.bgSGradient
-              ? const [
-                  BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 0.5,
-                      offset: Offset(0, 0.5))
-                ]
-              : null),
-      child: MaterialButton(
+    final bool filled = type == RoundButtonType.bgGradient ||
+        type == RoundButtonType.bgSGradient;
+    if (filled) {
+      return FixitButton(
+        title,
         onPressed: onPressed,
-        height: 50,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-        textColor: Tcolor.primaryColor1,
-        minWidth: double.maxFinite,
-        elevation: type == RoundButtonType.bgGradient ||
-                type == RoundButtonType.bgSGradient
-            ? 0
-            : elevation,
-        color: type == RoundButtonType.bgGradient ||
-                type == RoundButtonType.bgSGradient
-            ? Colors.transparent
-            : Tcolor.white,
-        child: type == RoundButtonType.bgGradient ||
-                type == RoundButtonType.bgSGradient
-            ? Text(title,
-                style: TextStyle(
-                    color: Tcolor.white,
-                    fontSize: fontSize,
-                    fontWeight: fontWeight))
-            : ShaderMask(
-                blendMode: BlendMode.srcIn,
-                shaderCallback: (bounds) {
-                  return LinearGradient(
-                          colors: Tcolor.primaryGradient,
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight)
-                      .createShader(
-                          Rect.fromLTRB(0, 0, bounds.width, bounds.height));
-                },
-                child: Text(title,
-                    style: TextStyle(
-                        color: Tcolor.primaryColor1,
-                        fontSize: fontSize,
-                        fontWeight: fontWeight)),
-              ),
-      ),
+        size: FixitButtonSize.medium,
+      );
+    }
+    return FixitButton.secondary(
+      title,
+      onPressed: onPressed,
+      size: FixitButtonSize.medium,
     );
   }
 }
