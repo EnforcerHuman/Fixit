@@ -6,9 +6,9 @@ class UserRepository {
     final collectionref = FirebaseFirestore.instance.collection('users');
     try {
       collectionref.doc(user.id).set(user.toJson());
-    } on FirebaseException catch (e) {
+    } on FirebaseException {
       rethrow;
-    } catch (e) {
+    } catch (_) {
       rethrow;
     }
   }

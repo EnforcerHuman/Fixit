@@ -2,7 +2,6 @@ import 'package:fixit/common/widgets/state_views.dart';
 import 'package:fixit/features/services/presentation/bloc/services_bloc/services_bloc.dart';
 import 'package:fixit/features/services/presentation/widgets/search_results_grid.dart';
 import 'package:fixit/features/services/presentation/widgets/service_listing_grid.dart';
-import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
