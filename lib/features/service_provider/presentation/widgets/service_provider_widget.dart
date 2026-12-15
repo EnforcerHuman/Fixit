@@ -1,3 +1,4 @@
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class ServiceProviderCard extends StatelessWidget {
@@ -19,91 +20,87 @@ class ServiceProviderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 150,
-      margin: const EdgeInsets.all(8),
+      width: 172,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: FixitColors.surface,
+        borderRadius: BorderRadius.circular(FixitRadius.lg),
+        border: Border.all(color: FixitColors.border),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image section
-          Container(
-            width: 160,
-            height: 105,
-            padding: const EdgeInsets.all(4),
-            child: Align(
-              alignment: Alignment.center,
-              child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
+          SizedBox(
+            height: 96,
+            width: double.infinity,
+            child: imageUrl.trim().isEmpty
+                ? _fallback()
+                : Image.network(
                     imageUrl,
-                    width: double.infinity,
-                    height: double.infinity,
                     fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Center(
-                        child: CircularProgressIndicator(
-                          value: loadingProgress.expectedTotalBytes != null
-                              ? loadingProgress.cumulativeBytesLoaded /
-                                  (loadingProgress.expectedTotalBytes ?? 1)
-                              : null,
-                        ),
-                      );
+                    errorBuilder: (_, __, ___) => _fallback(),
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return Container(color: FixitColors.brandSoft);
                     },
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Center(child: Text('NO IMAGE'));
-                    },
-                  )),
-            ),
+                  ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Name
                 Text(
-                  name,
+                  name.trim().isEmpty ? 'Service provider' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14),
-                  overflow: TextOverflow.ellipsis,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: FixitColors.textPrimary,
+                  ),
                 ),
-                // Profession
+                const SizedBox(height: 2),
                 Text(
-                  profession,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  profession.trim().isEmpty ? 'General service' : profession,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: FixitColors.textSecondary,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                //rating
+                const SizedBox(height: 8),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    ElevatedButton(
-                      onPressed: onDetailsPressed,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        minimumSize: const Size(60, 24),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                    const Icon(Icons.star_rounded,
+                        size: 15, color: Color(0xFFF5A524)),
+                    const SizedBox(width: 3),
+                    Text(
+                      rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: FixitColors.textPrimary,
                       ),
-                      child:
-                          const Text('Details', style: TextStyle(fontSize: 10)),
+                    ),
+                    const Spacer(),
+                    SizedBox(
+                      height: 30,
+                      child: FilledButton(
+                        onPressed: onDetailsPressed,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 30),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(FixitRadius.pill),
+                          ),
+                          textStyle: const TextStyle(
+                              fontSize: 11.5, fontWeight: FontWeight.w600),
+                        ),
+                        child: const Text('Details'),
+                      ),
                     ),
                   ],
                 ),
@@ -112,6 +109,15 @@ class ServiceProviderCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _fallback() {
+    return Container(
+      color: FixitColors.brandSoft,
+      alignment: Alignment.center,
+      child: const Icon(Icons.person_rounded,
+          size: 34, color: FixitColors.brand),
     );
   }
 }

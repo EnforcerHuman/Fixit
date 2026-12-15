@@ -1,4 +1,4 @@
-import 'package:fixit/common/color_extension.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class OnBoardingPage extends StatelessWidget {
@@ -7,48 +7,46 @@ class OnBoardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var media = MediaQuery.of(context).size;
-    return SizedBox(
-      width: media.width,
-      height: media.height,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Image.asset(
+    final Size media = MediaQuery.sizeOf(context);
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: media.width,
+            height: media.height * 0.52,
+            color: FixitColors.brandSoft,
+            child: Image.asset(
               pObj['image'].toString(),
-              width: media.width,
-              fit: BoxFit.fitWidth,
+              fit: BoxFit.contain,
             ),
-            SizedBox(
-              height: media.width * 0.1,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Text(
-                pObj['title'].toString(),
-                style: TextStyle(
-                    color: Tcolor.black,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700),
-              ),
-            ),
-            SizedBox(
-              height: media.width * 0.1,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Text(
-                pObj['subtitle'].toString(),
-                style: TextStyle(
-                  color: Tcolor.gray,
-                  fontSize: 18,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pObj['title'].toString(),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontSize: 26,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
-              ),
-            )
-          ],
-        ),
+                const SizedBox(height: 12),
+                Text(
+                  pObj['subtitle'].toString(),
+                  style: const TextStyle(
+                    color: FixitColors.textSecondary,
+                    fontSize: 15,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

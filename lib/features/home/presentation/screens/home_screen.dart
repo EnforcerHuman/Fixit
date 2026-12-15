@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const WelcomeWidget(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             _buildPopularServices(context),
             const SizedBox(height: 10),
             _buildServiceProviders(context),
@@ -57,15 +57,15 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildServicesGrid(BuildContext context, ServicesLoaded state) {
     return SizedBox(
-      height: 150,
+      height: 128,
       width: double.infinity,
       child: GridView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
-          mainAxisExtent: 130,
-          childAspectRatio: 0.35,
-          crossAxisSpacing: 7,
-          mainAxisSpacing: 5,
+          mainAxisExtent: 116,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
         ),
         itemCount: state.services.length,
         scrollDirection: Axis.horizontal,
@@ -104,15 +104,15 @@ class HomeScreen extends StatelessWidget {
   Widget _buildServiceProviderGrid(
       BuildContext context, ServiceProviderLoaded state) {
     return SizedBox(
-      height: 245,
+      height: 200,
       width: double.infinity,
       child: GridView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
-          mainAxisExtent: 180,
-          childAspectRatio: 0.35,
-          crossAxisSpacing: 7,
-          mainAxisSpacing: 5,
+          mainAxisExtent: 172,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
         ),
         itemCount: state.providers.length,
         scrollDirection: Axis.horizontal,

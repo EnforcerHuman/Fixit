@@ -11,6 +11,7 @@ import 'package:fixit/features/authentication/presentation/widgets/forgot_passwo
 import 'package:fixit/features/authentication/presentation/widgets/google_button.dart';
 import 'package:fixit/features/authentication/presentation/widgets/new_user.dart';
 import 'package:fixit/features/authentication/presentation/widgets/otp_sending.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -67,14 +68,21 @@ class LoginScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              Text('Welcome back',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall),
+                              const SizedBox(height: 4),
                               const Text(
-                                'Enter your email and password to login',
-                                style: TextStyle(fontSize: 16),
+                                'Sign in to book a service or track a booking.',
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    color: FixitColors.textSecondary),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 24),
                               TextEditingField(
                                 controller: emailController,
-                                hintText: 'enter email',
+                                hintText: 'Email',
                                 validation: ValidationMethods.validateEmail,
                                 prefixIcon: const Icon(Icons.email),
                               ),
@@ -82,7 +90,7 @@ class LoginScreen extends StatelessWidget {
                               TextEditingField(
                                 prefixIcon: const Icon(Icons.lock),
                                 controller: passwordController,
-                                hintText: 'enter your password',
+                                hintText: 'Password',
                                 obscureText: true,
                                 validation: ValidationMethods.validatePassword,
                               ),

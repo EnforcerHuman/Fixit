@@ -1,3 +1,4 @@
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class ServiceCard extends StatelessWidget {
@@ -12,50 +13,50 @@ class ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        elevation: 4,
-        color: Colors.white,
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
+    return Material(
+      color: FixitColors.surface,
+      borderRadius: BorderRadius.circular(FixitRadius.lg),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(FixitRadius.lg),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(FixitRadius.lg),
+            border: Border.all(color: FixitColors.border),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.network(
-                imageUrl,
-                height: 60,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    height: 60,
-                    color: Colors.grey[200],
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded /
-                                (loadingProgress.expectedTotalBytes ?? 1)
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return const Text('no image');
-                },
+              SizedBox(
+                width: 56,
+                height: 56,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(FixitRadius.md),
+                  child: imageUrl.trim().isEmpty
+                      ? _fallback()
+                      : Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _fallback(),
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return const _Skeleton();
+                          },
+                        ),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 serviceName,
+                maxLines: 2,
+                textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[700],
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: FixitColors.textPrimary,
                 ),
               ),
             ],
@@ -63,6 +64,24 @@ class ServiceCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _fallback() {
+    return Container(
+      color: FixitColors.brandSoft,
+      alignment: Alignment.center,
+      child: const Icon(Icons.home_repair_service_rounded,
+          size: 24, color: FixitColors.brand),
+    );
+  }
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(color: FixitColors.brandSoft);
   }
 }
 

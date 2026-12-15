@@ -1,4 +1,5 @@
 import 'package:fixit/features/bookings/presentation/bloc/location/location_bloc.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:fixit/features/bookings/presentation/bloc/location/location_event.dart';
 import 'package:fixit/features/bookings/presentation/bloc/location/location_state.dart';
 import 'package:flutter/material.dart';
@@ -66,7 +67,48 @@ class LocationWidget extends StatelessWidget {
             },
           );
         } else if (state is LocationError) {
-          return Center(child: Text('Error: ${state.message}'));
+          // The raw exception used to be printed straight onto the map area
+          // ("Error: Location permissions are permanently denied, we cannot
+          // request permissions."), which reads like a crash. Say what happened,
+          // what to do, and offer the retry.
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: FixitColors.brandSoft,
+                      borderRadius: BorderRadius.circular(FixitRadius.lg),
+                    ),
+                    child: const Icon(Icons.location_off_rounded,
+                        color: FixitColors.brand, size: 30),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('We cannot see your location',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Allow location access for Fixit in your device settings, then try again.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 13.5, color: FixitColors.textSecondary),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => BlocProvider.of<LocationBloc>(context)
+                        .add(GetLocationEvent()),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Try again'),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         return Container();
       },
