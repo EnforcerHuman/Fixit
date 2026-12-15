@@ -2,6 +2,52 @@ import 'package:fixit/common/ui/fixit_surfaces.dart';
 import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
+/// The brand mark: the roof-and-post icon from `assets/img/Fixit_logo.png`,
+/// the same geometry as the launcher icon and the splash.
+///
+/// On a brand surface it sits in a white tile so the brand blue keeps its
+/// contrast; on white it is drawn on its own.
+class FixitMark extends StatelessWidget {
+  final double size;
+  final bool tile;
+  final double radius;
+
+  const FixitMark({
+    super.key,
+    this.size = 28,
+    this.tile = true,
+    this.radius = FixitRadius.sm,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget mark = Image.asset(
+      'assets/img/Fixit_logo.png',
+      width: size * (tile ? 0.58 : 1),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.roofing_rounded,
+        size: size * 0.6,
+        color: FixitColors.brand,
+      ),
+    );
+
+    if (!tile) return mark;
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: mark,
+    );
+  }
+}
+
 /// The wordmark chip that sits in the top left of the brand header.
 class FixitBrandChip extends StatelessWidget {
   final VoidCallback? onTap;
@@ -14,14 +60,11 @@ class FixitBrandChip extends StatelessWidget {
       onTap: onTap,
       child: FixitGlass(
         radius: FixitRadius.md,
-        padding: const EdgeInsets.symmetric(
-          horizontal: FixitSpace.space3,
-          vertical: 9,
-        ),
+        padding: const EdgeInsets.fromLTRB(5, 5, FixitSpace.space3, 5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.edit_rounded, size: 15, color: Colors.white),
+            const FixitMark(size: 26),
             const SizedBox(width: 7),
             Text(
               'Fixit',

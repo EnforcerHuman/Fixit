@@ -6,21 +6,20 @@ class DividerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(color: FixitColors.border)),
+        const Expanded(child: Divider(color: FixitColors.border, height: 1)),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: FixitSpace.space3),
           child: Text(
             'or',
-            style: TextStyle(
-              fontSize: 12.5,
+            style: FixitType.small.copyWith(
+              fontSize: 13,
               color: FixitColors.textMuted,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        Expanded(child: Divider(color: FixitColors.border)),
+        const Expanded(child: Divider(color: FixitColors.border, height: 1)),
       ],
     );
   }

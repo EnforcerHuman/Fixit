@@ -1,5 +1,6 @@
 import 'package:fixit/Utils/onboarding_items.dart';
 import 'package:fixit/common/common_widgets/onboarding_page.dart';
+import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:fixit/features/authentication/presentation/screens/sign_in_screen.dart';
 import 'package:fixit/features/authentication/presentation/screens/sign_up_screen.dart';
 import 'package:fixit/theme/app_theme.dart';
@@ -45,8 +46,8 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
     } else {
       controller.animateToPage(
         selectPage + 1,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+        duration: FixitMotion.slow,
+        curve: FixitMotion.standard,
       );
     }
   }
@@ -54,21 +55,32 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FixitColors.surface,
+      backgroundColor: FixitColors.canvas,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: TextButton(
-                  onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => SignUpScreen()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                FixitSpace.gutter,
+                FixitSpace.space2,
+                FixitSpace.space3,
+                FixitSpace.space3,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  FixitBrandChipMark(),
+                  FixitTextLink(
+                    'Skip',
+                    onPressed: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SignUpScreen(),
+                      ),
+                    ),
                   ),
-                  child: const Text('Skip'),
-                ),
+                ],
               ),
             ),
             Expanded(
@@ -80,42 +92,83 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: const EdgeInsets.fromLTRB(
+                FixitSpace.gutter,
+                FixitSpace.space4,
+                FixitSpace.gutter,
+                FixitSpace.space2,
+              ),
               child: Column(
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(pageArr.length, (index) {
-                      final bool active = index == selectPage;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        height: 6,
-                        width: active ? 22 : 6,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? FixitColors.brand
-                              : FixitColors.border,
-                          borderRadius:
-                              BorderRadius.circular(FixitRadius.pill),
+                    children: [
+                      for (int index = 0; index < pageArr.length; index++) ...[
+                        AnimatedContainer(
+                          duration: FixitMotion.base,
+                          curve: FixitMotion.standard,
+                          margin: const EdgeInsets.only(right: 6),
+                          height: 6,
+                          width: index == selectPage ? 28 : 6,
+                          decoration: BoxDecoration(
+                            color: index == selectPage
+                                ? FixitColors.brand
+                                : FixitColors.border,
+                            borderRadius:
+                                BorderRadius.circular(FixitRadius.pill),
+                          ),
                         ),
-                      );
-                    }),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _advance,
-                      child: Text(_isLastPage ? 'Get started' : 'Next'),
-                    ),
+                  const SizedBox(height: FixitSpace.space5),
+                  FixitButton(
+                    _isLastPage ? 'Get started' : 'Continue',
+                    onPressed: _advance,
                   ),
+                  const SizedBox(height: FixitSpace.space3),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Already have an account? ',
+                        style: FixitType.bodySecondary.copyWith(fontSize: 14),
+                      ),
+                      FixitTextLink(
+                        'Sign in',
+                        fontSize: 14,
+                        onPressed: () => Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom + 4),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The mark without the wordmark, for white surfaces.
+class FixitBrandChipMark extends StatelessWidget {
+  const FixitBrandChipMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FixitMark(size: 32, tile: false),
+        const SizedBox(width: FixitSpace.space2),
+        Text('Fixit', style: FixitType.titleM.copyWith(fontSize: 17)),
+      ],
     );
   }
 }
