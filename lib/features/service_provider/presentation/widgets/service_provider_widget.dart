@@ -11,7 +11,9 @@ class ServiceProviderCard extends StatelessWidget {
   final String name;
   final String profession;
   final String imageUrl;
-  final double rating;
+  /// Null when the document carries no rating. The card prints nothing rather
+  /// than defaulting to a number the database does not hold.
+  final double? rating;
   final VoidCallback onDetailsPressed;
 
   const ServiceProviderCard({
@@ -19,7 +21,7 @@ class ServiceProviderCard extends StatelessWidget {
     required this.name,
     required this.profession,
     required this.imageUrl,
-    required this.rating,
+    this.rating,
     required this.onDetailsPressed,
   });
 
@@ -58,7 +60,7 @@ class ServiceProviderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (rating > 0) ...[
+              if (rating != null && rating! > 0) ...[
                 const SizedBox(width: FixitSpace.space2),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -76,7 +78,7 @@ class ServiceProviderCard extends StatelessWidget {
                           size: 13, color: FixitColors.amber),
                       const SizedBox(width: 3),
                       Text(
-                        rating.toStringAsFixed(1),
+                        rating!.toStringAsFixed(1),
                         style: FixitType.small.copyWith(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,

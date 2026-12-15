@@ -2,8 +2,7 @@ import 'package:fixit/common/ui/fixit_ui.dart';
 import 'package:fixit/features/service_provider/presentation/bloc/search_bloc/service_provider_search_bloc.dart';
 import 'package:fixit/features/service_provider/presentation/bloc/service_provider_bloc/service_provider_bloc.dart';
 import 'package:fixit/features/service_provider/presentation/screen/search_by_location_screen.dart';
-import 'package:fixit/features/service_provider/presentation/screen/service_provider_details_screen.dart';
-import 'package:fixit/features/service_provider/presentation/widgets/service_provider_widget.dart';
+import 'package:fixit/features/service_provider/presentation/widgets/provider_grid_widget.dart';
 import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -199,32 +198,16 @@ class _ProviderList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    // The comparison grid, cheapest first. The glass bar and the search field
+    // above it are unchanged; only the body is the grid now.
+    return ProviderGridWidget(
+      providers: providers,
       padding: EdgeInsets.fromLTRB(
         FixitSpace.gutter,
         topPadding,
         FixitSpace.gutter,
         FixitSpace.lg + FixitSpace.md,
       ),
-      itemCount: providers.length,
-      separatorBuilder: (_, __) => const SizedBox(height: FixitSpace.space3),
-      itemBuilder: (context, index) {
-        final provider = providers[index];
-        return ServiceProviderCard(
-          name: provider['name'] ?? '',
-          profession: provider['serviceArea'] ?? '',
-          imageUrl: provider['profileImage'] ?? '',
-          rating: (provider['rating'] as num?)?.toDouble() ?? 0,
-          onDetailsPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (ctx) =>
-                    ServiceProviderDetailsScreen(id: provider['id']),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 }
