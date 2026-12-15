@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fixit/features/authentication/data/datasources/session_cleanup.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class GoogleAuth {
@@ -54,39 +55,48 @@ class GoogleAuth {
   // }
 
   Future<User?> signUpWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
 
-      if (googleUser == null) return null;
+    // Cancelled at the Google sheet: nothing was signed in, nothing to clear.
+    if (googleUser == null) return null;
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser.authentication;
 
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
 
-      final userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .where('email', isEqualTo: googleUser.email)
-          .get();
+    // Sign in first: the record is keyed by the account's uid, so only then is
+    // there a uid to read. This used to query `users` by email, which reads
+    // other people's accounts and is refused by any correct rules.
+    //
+    // Every exit but success clears both sessions, including a failure of the
+    // read itself: without that, a permission-denied or an offline read would
+    // leave the account signed in on a device where the sign-up never completed.
+    return clearSessionsUnless<User>(
+      () async {
+        final UserCredential userCredential =
+            await FirebaseAuth.instance.signInWithCredential(credential);
 
-      if (userDoc.docs.isNotEmpty) {
-        // User already exists
-        return null;
-      }
+        final User? user = userCredential.user;
+        if (user == null) return null;
 
-      // If user doesn't exist, proceed with sign up
-      final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+        final DocumentSnapshot<Map<String, dynamic>> userDoc =
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .get();
 
-      final User? user = userCredential.user;
+        // Already signed up: returning null has the sessions cleared for us.
+        if (userDoc.exists) return null;
 
-      return user;
-    } catch (e) {
-      return null;
-    }
+        return user;
+      },
+      signOutFirebase: () => FirebaseAuth.instance.signOut(),
+      signOutGoogle: () => GoogleSignIn().signOut(),
+    );
   }
 
   //Login with google
