@@ -67,21 +67,27 @@ class GoogleAuth {
         idToken: googleAuth.idToken,
       );
 
-      final userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .where('email', isEqualTo: googleUser.email)
-          .get();
-
-      if (userDoc.docs.isNotEmpty) {
-        // User already exists
-        return null;
-      }
-
-      // If user doesn't exist, proceed with sign up
+      // Sign in first: the record is keyed by the account's uid, so only then
+      // is there a uid to read. This used to query `users` by email, which
+      // reads other people's accounts and is refused by any correct rules.
       final UserCredential userCredential =
           await FirebaseAuth.instance.signInWithCredential(credential);
 
       final User? user = userCredential.user;
+      if (user == null) return null;
+
+      final DocumentSnapshot<Map<String, dynamic>> userDoc =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .get();
+
+      if (userDoc.exists) {
+        // Already signed up: leave no session behind, as before.
+        await FirebaseAuth.instance.signOut();
+        await GoogleSignIn().signOut();
+        return null;
+      }
 
       return user;
     } catch (e) {

@@ -29,21 +29,15 @@ class FirestoreDataServices {
   //     return null;
   //   }
   // }
+  /// Reads one user's own record.
+  ///
+  /// The `users` documents are keyed by the auth uid, so this is a direct read
+  /// of that single document. It used to be a query over the whole collection
+  /// (`where('id', isEqualTo: userId)`), which asks Firestore for other people's
+  /// accounts and is refused by any rules that keep a user to their own record.
   Future<Map<String, dynamic>?> getUserDetailsById(String userId) async {
-    FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
-
-    // Fetch the user details using the userId
-    QuerySnapshot querySnapshot = await firebaseFirestore
-        .collection('users')
-        .where('id', isEqualTo: userId)
-        .get();
-
-    if (querySnapshot.docs.isNotEmpty) {
-      // Assuming there is only one document with the given userId
-      DocumentSnapshot userDoc = querySnapshot.docs.first;
-      return userDoc.data() as Map<String, dynamic>;
-    } else {
-      return null; // No user found with the given userId
-    }
+    final DocumentSnapshot<Map<String, dynamic>> userDoc =
+        await FirebaseFirestore.instance.collection('users').doc(userId).get();
+    return userDoc.data();
   }
 }
