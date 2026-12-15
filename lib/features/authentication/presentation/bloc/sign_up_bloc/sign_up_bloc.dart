@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fixit/features/authentication/data/datasources/firebase_google_aauth_services.dart';
 import 'package:fixit/features/authentication/data/datasources/firebase_phone_auth_services.dart';
+import 'package:fixit/features/authentication/domain/usecase/auth_error_message.dart';
 
 part 'sign_up_event.dart';
 part 'sign_up_state.dart';
@@ -19,8 +20,9 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
           event.phone,
         );
         emit(OTPSentState(id, event.password, id, event.email));
-      } catch (e) {
-        emit(SignUpErrorState(''));
+      } catch (e, stack) {
+        logAuthError('send OTP', e, stack);
+        emit(SignUpErrorState(authErrorMessage(e)));
       }
     });
 
@@ -30,8 +32,9 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
         UserCredential credential = await auth.verifyOTP(
             event.otp, event.verificationId, event.email, event.password);
         emit(SignUpSuccessState(credential));
-      } catch (e) {
-        emit(SignUpErrorState(e.toString()));
+      } catch (e, stack) {
+        logAuthError('verify OTP', e, stack);
+        emit(SignUpErrorState(authErrorMessage(e)));
       }
     });
 
@@ -40,12 +43,14 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
       try {
         User? user = await gauth.signUpWithGoogle();
         if (user == null) {
-          emit(GoogleSignUpFailed('User already exists'));
+          emit(GoogleSignUpFailed(
+              'An account already exists for that Google login. Sign in instead.'));
         } else {
           emit(GoogleSignUpSuccess(user));
         }
-      } catch (e) {
-        emit(GoogleSignUpFailed(e.toString()));
+      } catch (e, stack) {
+        logAuthError('google sign-up', e, stack);
+        emit(GoogleSignUpFailed(authErrorMessage(e)));
       }
     });
   }
