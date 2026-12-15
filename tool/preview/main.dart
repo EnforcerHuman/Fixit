@@ -39,9 +39,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 
+import 'package:fixit/common/onboarding/onboarding.dart';
+import 'package:fixit/common/onboarding/starting_screen.dart';
+import 'package:fixit/features/authentication/presentation/screens/forgot_password_screen.dart';
+import 'package:fixit/features/authentication/presentation/screens/otp_screen.dart';
+import 'package:fixit/features/authentication/presentation/screens/sign_in_screen.dart';
+import 'package:fixit/features/authentication/presentation/screens/sign_up_screen.dart';
+import 'package:fixit/features/home/presentation/screens/splash_screen.dart';
 import 'package:fixit/features/main_navigation/presentation/screens/main_screen.dart';
 import 'package:fixit/features/services/presentation/screens/service_listing_screen.dart';
 import 'package:fixit/theme/app_theme.dart';
+
+import 'system_screen.dart';
 
 /// Preview entrypoint for screenshots of screens that normally sit behind the
 /// login flow. Same blocs as the real app, starting at the tabbed main screen.
@@ -124,12 +133,41 @@ class PreviewApp extends StatelessWidget {
         title: 'Fixit preview',
         theme: buildFixitTheme(),
         debugShowCheckedModeBanner: false,
-        // ?screen=listing opens a single screen directly; the default is the
-        // tabbed app so the bottom navigation can be exercised.
-        home: Uri.base.queryParameters['screen'] == 'listing'
-            ? const ServiceListingScreen()
-            : const MainScreen(),
+        // ?screen=<name> opens a single screen directly so it can be
+        // screenshotted without walking the flow; the default is the tabbed
+        // app so the bottom navigation can be exercised.
+        home: _screenFor(Uri.base.queryParameters['screen']),
       ),
     );
+  }
+}
+
+Widget _screenFor(String? screen) {
+  switch (screen) {
+    case 'system':
+      return const DesignSystemScreen();
+    case 'splash':
+      return const Scaffold(body: SplashView());
+    case 'starting':
+      return const StartingScreen();
+    case 'onboarding':
+      return const OnBoardingScreen();
+    case 'signin':
+      return const LoginScreen();
+    case 'signup':
+      return const SignUpScreen();
+    case 'otp':
+      return const OtpScreen(
+        verificationId: 'preview-verification-id',
+        password: 'preview-password',
+        phone: '+91 62824 31089',
+        email: 'melbin.babu@example.com',
+      );
+    case 'forgot':
+      return const ForgotPasswordScreen();
+    case 'listing':
+      return const ServiceListingScreen();
+    default:
+      return const MainScreen();
   }
 }

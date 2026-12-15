@@ -1,20 +1,59 @@
-List<Map<String, String>> pageArr = [
+import 'package:flutter/material.dart';
+
+/// The three onboarding pages.
+///
+/// `title`, `subtitle` and `caption` are the words on the page; `icon` and
+/// `gradient` drive the hero card. `image` is the photo URL the card uses when
+/// one is available: Firebase Storage answers 402 on this project, so today the
+/// card falls back to the gradient and icon. Dropping a working URL in is the
+/// only change needed to show photography.
+List<Map<String, Object>> pageArr = [
   {
-    "title": 'Beauty Parlour at your home',
+    "title": 'Book a verified pro\nin minutes',
     "subtitle":
-        "Don't worry if you need Beauty parlour at home, we are there for you",
-    "image": "assets/img/onboarding_1.png"
+        'Pick a service, choose a slot and see the hourly rate before you confirm. Chat with your pro once the booking is accepted.',
+    "captionTitle": 'Verified pros',
+    "captionBody": 'ID and skill checks before they take jobs',
+    "icon": Icons.verified_user_outlined,
+    "captionIcon": Icons.shield_outlined,
+    "gradient": LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF0A6FC4), Color(0xFF045EA7)],
+    ),
+    "image": '',
+    "imageAsset": 'assets/img/onboarding_1.png',
   },
   {
-    "title": 'Plumber & Expert near you',
+    "title": 'Plumbers and\nelectricians near you',
     "subtitle":
-        "Let's keep burning to achieve your goals. It hurts only temporarily. If you give up now, you will be in pain forever",
-    "image": "assets/img/onboarding_2.png"
+        'Tell us your area and we show the pros who actually work there, with their rating and hourly rate up front.',
+    "captionTitle": 'Upfront hourly rate',
+    "captionBody": 'The price is on screen before you confirm',
+    "icon": Icons.plumbing_outlined,
+    "captionIcon": Icons.payments_outlined,
+    "gradient": LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF29A3C9), Color(0xFF0A6FC4)],
+    ),
+    "image": '',
+    "imageAsset": 'assets/img/onboarding_2.png',
   },
   {
-    "title": 'Professional home cleaning',
+    "title": 'Everything in\none chat',
     "subtitle":
-        "Let's start a healthy lifestyle with us. We can determine your diet every day. Healthy eating is fun",
-    "image": "assets/img/onboarding_3.jpg"
+        'Talk to your pro, reschedule and keep the receipt. Your bookings and messages stay in one place.',
+    "captionTitle": 'Chat with your pro',
+    "captionBody": 'Messages open once the booking is accepted',
+    "icon": Icons.forum_outlined,
+    "captionIcon": Icons.chat_bubble_outline_rounded,
+    "gradient": LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF11B5A4), Color(0xFF29A3C9)],
+    ),
+    "image": '',
+    "imageAsset": 'assets/img/onboarding_3.jpg',
   },
 ];
