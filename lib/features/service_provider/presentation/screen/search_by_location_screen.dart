@@ -12,14 +12,28 @@ class SearchByLocationScreen extends StatelessWidget {
     double? userLatitude;
     double? userLongitude;
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              decoration:
-                  BoxDecoration(color: Colors.blueAccent.withOpacity(0.05)),
-              width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.height - 100,
+      body: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Providers near you',
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 2),
+                  Text('Tap the map to pick the area you need',
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
               child: LocationWidget(
                 onPositionTapped: (LatLng value) {
                   userLongitude = value.longitude;
@@ -27,15 +41,17 @@ class SearchByLocationScreen extends StatelessWidget {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(10.0),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: RoundButton(
                 title: 'Check Availability',
                 onPressed: () {
-                  if (userLongitude == null || userLongitude == null) {
+                  if (userLongitude == null || userLatitude == null) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text('Please select a place')));
+                        content: Text('Pick an area on the map first')));
                   } else {
                     SearchByLocationScreenUseCases
                         searchByLocationScreenUseCases =
@@ -46,8 +62,8 @@ class SearchByLocationScreen extends StatelessWidget {
                 },
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

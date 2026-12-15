@@ -1,3 +1,4 @@
+import 'package:fixit/common/widgets/state_views.dart';
 import 'package:fixit/common/common_widgets/cutom_app_bar.dart';
 import 'package:fixit/features/authentication/data/datasources/auth_local%20_data_service.dart';
 import 'package:fixit/features/chat/data/models/conversation_model.dart';
@@ -21,14 +22,20 @@ class ConversationListScreen extends StatelessWidget {
         builder: (context, state) {
           if (state is ConversationsLoaded) {
             if (state.conversations.isEmpty) {
-              return const Center(
-                child: Text('NO CONVERSATIONS'),
+              return EmptyStateView(
+                icon: Icons.forum_outlined,
+                title: 'No conversations yet',
+                message:
+                    'Chats with your service providers appear here once a booking is accepted.',
+                actionLabel: 'Refresh',
+                onAction: () =>
+                    context.read<ConversationBloc>().add(LoadConversations()),
               );
             } else {
               return _builConversation(state);
             }
           } else {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList(count: 5, height: 76);
           }
         },
       ),

@@ -1,4 +1,4 @@
-import 'package:fixit/common/color_extension.dart';
+import 'package:fixit/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class DividerWidget extends StatelessWidget {
@@ -6,23 +6,21 @@ class DividerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      // crossAxisAlignment: CrossAxisAlignment.,
+    return const Row(
       children: [
-        Expanded(
-            child: Container(
-          height: 1,
-          color: Tcolor.gray.withOpacity(0.5),
-        )),
-        Text(
-          "  Or  ",
-          style: TextStyle(color: Tcolor.black, fontSize: 12),
+        Expanded(child: Divider(color: FixitColors.border)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            'or',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: FixitColors.textMuted,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
-        Expanded(
-            child: Container(
-          height: 1,
-          color: Tcolor.gray.withOpacity(0.5),
-        )),
+        Expanded(child: Divider(color: FixitColors.border)),
       ],
     );
   }

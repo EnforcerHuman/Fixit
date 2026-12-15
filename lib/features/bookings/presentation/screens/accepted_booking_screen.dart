@@ -1,3 +1,4 @@
+import 'package:fixit/common/widgets/state_views.dart';
 import 'package:fixit/core/config/api_config.dart';
 import 'package:fixit/features/bookings/data/model/booking_model.dart';
 import 'package:fixit/features/bookings/presentation/bloc/accepted_bookings_bloc/accepted_bookings_bloc.dart';
@@ -92,6 +93,7 @@ class BookingList extends StatelessWidget {
       return const EmptyBookings();
     } else {
       return ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         itemCount: acceptedBookings.length,
         itemBuilder: (context, index) {
           final booking = acceptedBookings[index];
@@ -107,7 +109,7 @@ class BookingList extends StatelessWidget {
           }
 
           return Padding(
-            padding: const EdgeInsets.all(10.0),
+            padding: const EdgeInsets.only(bottom: 16),
             child: AccptedBookingCard(
               bookingId: booking.id,
               onButtonPressed: () {
@@ -144,11 +146,11 @@ class EmptyBookings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'No Bookings',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      ),
+    return const EmptyStateView(
+      icon: Icons.event_available_rounded,
+      title: 'No accepted bookings',
+      message:
+          'Once a provider accepts one of your requests it moves here, with their details and the job date.',
     );
   }
 }
@@ -158,8 +160,12 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Error: "Unknown error"'),
+    // The old version printed a literal 'Error: "Unknown error"' with no way
+    // to retry; this one can actually reload the list.
+    return ErrorStateView(
+      message: 'We could not load your accepted bookings.',
+      onRetry: () =>
+          context.read<AcceptedBookingsBloc>().add(GetAccceptedBooking()),
     );
   }
 }
@@ -169,8 +175,6 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const SkeletonList();
   }
 }
