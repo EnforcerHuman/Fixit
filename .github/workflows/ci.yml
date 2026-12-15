@@ -1,0 +1,71 @@
+# Build gate for the Fixit user app.
+#
+# Every pull request into main and every push to main has to analyze, pass the
+# tests and build the Android app. The debug build is the real gate: it compiles
+# every Android resource, so a missing drawable, a bad adaptive-icon reference or
+# a broken manifest fails here instead of reaching a device.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-test-build:
+    name: Analyze, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Flutter 3.22.0 is the revision this project was created with
+      # (.metadata -> 5dcb86f68f239346676ceb1ed1ea385bd215fba1).
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: 3.22.0
+          channel: stable
+          cache: true
+
+      # AGP 7.3.0 with Gradle 7.6.3 in this project needs a modern JDK on the runner.
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - run: flutter --version
+
+      - name: Install packages
+        run: flutter pub get
+
+      # Errors and warnings fail the job; style infos are reported but do not
+      # block, so the gate starts green on the code as it stands today.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+      # Debug build: compiles all Android resources (launcher icons, adaptive
+      # icon, splash drawables, manifest) without needing a signing key.
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

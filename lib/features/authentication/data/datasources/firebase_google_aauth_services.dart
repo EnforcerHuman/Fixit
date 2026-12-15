@@ -124,7 +124,7 @@ class GoogleAuth {
 
             // You can add navigation logic here
           }
-        } on FirebaseAuthException catch (e) {
+        } on FirebaseAuthException {
           //
         }
       } else {}
